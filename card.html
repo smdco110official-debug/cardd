@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>کارت - مجتبی یزدان پرست</title>
+  <style>
+    :root{
+      --calm: #7fb3d5; /* رنگ آرامش‌بخش (آبی ملایم) */
+      --bg: #f7fbff;
+      --card-bg: #ffffff;
+      --text: #222;
+      --muted: #666;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Tahoma","Yekan","Vazir", sans-serif;
+      background: linear-gradient(180deg, var(--bg), #eef7ff);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      box-sizing:border-box;
+    }
+    .card{
+      width:340px;
+      max-width:95%;
+      background:var(--card-bg);
+      border-radius:14px;
+      box-shadow:0 10px 30px rgba(20,40,60,0.08);
+      padding:22px;
+      text-align:center;
+      direction:rtl;
+    }
+    .iban{
+      font-weight:700;
+      font-size:20px;
+      letter-spacing:1px;
+      margin-bottom:8px;
+      word-break:break-all;
+    }
+    .name{
+      color:var(--muted);
+      margin-bottom:18px;
+      font-size:15px;
+    }
+    .btn-copy{
+      appearance:none;
+      border:0;
+      background:linear-gradient(180deg,var(--calm), #5ea0c8);
+      color:white;
+      padding:10px 16px;
+      border-radius:10px;
+      font-size:15px;
+      cursor:pointer;
+      box-shadow:0 6px 18px rgba(127,179,213,0.28);
+      transition:transform .12s ease, box-shadow .12s ease, opacity .12s;
+    }
+    .btn-copy:active{ transform:translateY(1px) scale(.997); }
+    .toast{
+      display:inline-block;
+      margin-top:12px;
+      padding:8px 12px;
+      background:#eef9ff;
+      border-radius:999px;
+      color:#0b3b56;
+      font-size:13px;
+      border:1px solid rgba(127,179,213,0.2);
+      opacity:0;
+      transform:translateY(6px);
+      transition:opacity .18s ease, transform .18s ease;
+      pointer-events:none;
+    }
+    .toast.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+    footer.note{
+      margin-top:14px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    @media (max-width:380px){
+      .card{ padding:16px; border-radius:12px; }
+      .iban{ font-size:18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="region" aria-label="کارت شماره">
+      <!-- شماره کارت قرار داده شده -->
+      <div id="card-number" class="iban" aria-live="polite">5859 8310 3007 7928</div>
+
+      <div class="name">مجتبی یزدان پرست</div>
+
+      <button id="copyBtn" class="btn-copy" aria-describedby="copyToast" title="کپی شماره کارت">
+        کپی شماره کارت
+      </button>
+
+      <div id="copyToast" class="toast" role="status" aria-live="polite">شماره کارت کپی شد</div>
+
+      <footer class="note">اسکن QR یا اشتراک‌گذاری لینک برای انتقال کارت به کارت</footer>
+    </div>
+  </div>
+
+  <script>
+    const cardNumberElement = document.getElementById('card-number');
+    // rawNumber بدون فاصله برای کپی
+    const rawNumber = cardNumberElement.textContent.trim().replace(/\s+/g, '');
+
+    const copyBtn = document.getElementById('copyBtn');
+    const toast = document.getElementById('copyToast');
+
+    async function copyToClipboard(text){
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        return true;
+      }catch(e){
+        return false;
+      }
+    }
+
+    function showToast(msg = 'کپی شد'){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(()=> toast.classList.remove('show'), 2000);
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      const ok = await copyToClipboard(rawNumber);
+      if(ok) showToast('شماره کارت کپی شد ✅');
+      else showToast('کپی ناموفق — لطفاً دستی کپی کنید');
+    });
+
+    copyBtn.addEventListener('keyup', (e)=> {
+      if(e.key === 'Enter' || e.key === ' ') copyBtn.click();
+    });
+  </script>
+</body>
+</html>
